@@ -1,0 +1,154 @@
+{
+  "id": "wf-1",
+  "versionId": "bbb",
+  "name": "Invoice digest",
+  "active": false,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-02-01T00:00:00.000Z",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        20,
+        40
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Load invoices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        40
+      ],
+      "parameters": {
+        "url": "https://billing.example.com/api/v2/invoices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer demo-token-0002-bbbbbbbb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Sum",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        40
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().filter(r => r.json.status === 'paid');\nconst total = rows.reduce((s, r) => s + r.json.amount, 0);\nreturn [{ json: { total, count: rows.length } }];\n"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Post to #finance",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "channel": "#finance-daily",
+        "text": "={{ 'Total: ' + $json.total }}"
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "7",
+          "name": "Slack"
+        }
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Keep a copy",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "operation": "append"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3",
+          "name": "Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Load invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load invoices": {
+      "main": [
+        [
+          {
+            "node": "Sum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sum": {
+      "main": [
+        [
+          {
+            "node": "Post to #finance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to #finance": {
+      "main": [
+        [
+          {
+            "node": "Keep a copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "id": "wf-1",
+  "versionId": "aaa",
+  "name": "Invoice digest",
+  "active": false,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-02T00:00:00.000Z",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Load invoices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "url": "https://billing.example.com/api/invoices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer demo-token-0001-aaaaaaaa"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Sum",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst total = rows.reduce((s, r) => s + r.json.amount, 0);\nreturn [{ json: { total } }];\n"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Post summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "channel": "#finance",
+        "text": "={{ 'Total: ' + $json.total }}"
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "7",
+          "name": "Slack"
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Spare",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Load invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load invoices": {
+      "main": [
+        [
+          {
+            "node": "Sum",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Spare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sum": {
+      "main": [
+        [
+          {
+            "node": "Post summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  }
+}

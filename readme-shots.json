@@ -1,0 +1,5 @@
+{
+  "shots": [
+    {"output": "docs/diff.svg", "command": ["n8n-workflow-diff", "examples/invoice-digest.old.json", "examples/invoice-digest.new.json"], "cols": 110}
+  ]
+}
