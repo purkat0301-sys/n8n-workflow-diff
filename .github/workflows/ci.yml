@@ -24,4 +24,4 @@ jobs:
       - name: example pair gives the documented report
         run: |
           n8n-workflow-diff examples/invoice-digest.old.json examples/invoice-digest.new.json | grep -F 'node renamed: "Post summary" -> "Post to #finance"'
-          ! n8n-workflow-diff examples/invoice-digest.old.json examples/invoice-digest.new.json --exit-code
+          if n8n-workflow-diff examples/invoice-digest.old.json examples/invoice-digest.new.json --exit-code; then echo 'expected a failure'; exit 1; fi
