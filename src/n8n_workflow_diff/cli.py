@@ -43,6 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--format", choices=["text", "markdown", "json"], default="text")
     p.add_argument("--positions", action="store_true", help="also report moved nodes")
     p.add_argument("--pin-data", action="store_true", help="also report changes in pinned test data")
+    p.add_argument("--keep-order", action="store_true",
+                   help="compare named rows (headers, query and body parameters, Set fields) by position, not by name")
     p.add_argument("--exit-code", action="store_true", help="exit 1 when there are changes (like git diff --exit-code)")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
@@ -56,8 +58,9 @@ def main(argv: list[str] | None = None) -> int:
             ap.add_argument("file", type=Path)
             ap.add_argument("--pin-data", action="store_true")
             ap.add_argument("--positions", action="store_true")
+            ap.add_argument("--keep-order", action="store_true", help="do not sort named parameter rows")
             a = ap.parse_args(argv[1:])
-            print(json.dumps(canonical(_read(a.file), a.pin_data, a.positions), indent=2, ensure_ascii=False))
+            print(json.dumps(canonical(_read(a.file), a.pin_data, a.positions, not a.keep_order), indent=2, ensure_ascii=False))
             return 0
         args = build_parser().parse_args(argv)
         if args.rev:
@@ -71,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
             if len(args.paths) != 2:
                 raise ValueError("give OLD and NEW files (or --rev REV FILE)")
             old_obj, new_obj = _read(args.paths[0]), _read(args.paths[1])
-        old, new = build(old_obj, args.pin_data), build(new_obj, args.pin_data)
+        old, new = build(old_obj, args.pin_data, not args.keep_order), build(new_obj, args.pin_data, not args.keep_order)
     except (ValueError, NotAWorkflow) as exc:
         print(f"n8n-workflow-diff: {exc}", file=sys.stderr)
         return 2

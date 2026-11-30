@@ -40,6 +40,7 @@ n8n-workflow-diff --rev main..HEAD workflows/orders.json --format markdown   # p
 | `--exit-code` | Exit 1 when something changed (like `git diff --exit-code`); without it the exit code is 0 |
 | `--positions` | Also report moved nodes |
 | `--pin-data` | Also report changes in pinned test data (off by default) |
+| `--keep-order` | Compare named rows (headers, query and body parameters, Set fields) by position instead of by name |
 
 Exit code `2` means an unreadable file, a file that is not a workflow, or a git error.
 
@@ -48,12 +49,13 @@ Exit code `2` means an unreadable file, a file that is not a workflow, or a git 
 - `+ node` / `- node` / `~ node` with each changed parameter path, and a short line diff for long or multi-line values such as Code node source.
 - `> node renamed`, found by node id, or by an identical node under a new name; connections are compared after the rename, so a rename is one line and not a pile of rewired connections.
 - `+ connection` / `- connection` including the connection type (AI sub-node links) and output and input numbers.
+- **Named rows are matched by name**: header, query and body parameter tables and Set-node fields. Reordering them is not a change, and an edit shows as `headerParameters.parameters[name="Accept"].value` instead of a cascade of `[0]`, `[1]`, `[2]` changes.
 - Workflow-level changes: name, active flag, settings, tags.
 - Secrets: header values named `Authorization` or `x-api-key`, fields such as `password` or `apiKey`, and well-known token shapes are shown as `<secret 1a2b3c>`. A changed secret shows as a change with a different short code, and the value is never printed.
 
 ## Git `diff` that ignores the noise
 
-`normalize` prints a canonical form of a workflow: sorted, no ids, positions or save stamps, secrets hidden. Use it as a textconv filter and plain `git diff` and `git log -p` become readable:
+`normalize` prints a canonical form of a workflow: sorted (nodes, and named rows by name), no ids, positions or save stamps, secrets hidden. Use it as a textconv filter and plain `git diff` and `git log -p` become readable:
 
 ```bash
 echo '*.n8n.json diff=n8n' >> .gitattributes
@@ -72,7 +74,7 @@ On the example pair, the raw `git diff` has 64 changed lines (positions, timesta
 
 ## Limits
 
-- Lists are compared by position, so reordering the rows of a header table shows as several changes.
+- Lists of rows that each have a unique `name` are matched by name; every other list (for example Switch rules, where order matters) is compared by position, so reordering it shows as several changes.
 - A node renamed and edited at once is matched only through its id; files without ids show it as removed plus added.
 - Nodes with identical names are labelled "(duplicate N)" in a stable order and are not matched by meaning.
 - It does not run or validate workflows. Use n8n-workflow-lint for checks.

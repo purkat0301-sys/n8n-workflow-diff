@@ -6,6 +6,7 @@ import pytest
 from conftest import base
 
 from n8n_workflow_diff.cli import main
+from n8n_workflow_diff import __version__
 
 EX = Path(__file__).resolve().parents[1] / "examples"
 
@@ -93,4 +94,4 @@ def test_example_pair_report(capsys):
 def test_version(capsys):
     with pytest.raises(SystemExit):
         main(["--version"])
-    assert "0.1.0" in capsys.readouterr().out
+    assert __version__ in capsys.readouterr().out

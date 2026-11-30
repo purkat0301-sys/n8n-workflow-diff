@@ -42,7 +42,7 @@ There are no human labels for these, so this says nothing about whether a review
 
 ## Known gaps
 
-- Lists are compared by position, so reordering the rows of a header or query table shows as several changes.
+- Lists are compared by position, so reordering the rows of a header or query table shows as several changes. (Fixed in 0.2.0: rows with unique names are matched by name. The numbers on this page were measured with 0.1.0 and have not been re-run.)
 - Renames are found by node id, or by an identical node under a new name. A node that is renamed and edited at once, in files without ids, shows as removed plus added.
 - Nodes with identical names are given stable "(duplicate N)" labels, not matched by meaning.
 

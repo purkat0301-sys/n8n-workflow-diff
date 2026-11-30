@@ -137,7 +137,7 @@ def test_secrets_are_hidden_but_changes_still_show(wf):
     c = d(wf, new)
     shown = repr([(x.old, x.new) for x in c])
     assert "abcdefghijklmnop" not in shown and "zyxwvutsrqpon" not in shown and "q" * 30 not in shown
-    assert {x.path for x in c} == {"parameters.headerParameters.parameters[0].value", "parameters.body"}
+    assert {x.path for x in c} == {'parameters.headerParameters.parameters[name="Authorization"].value', "parameters.body"}
 
 
 def test_expressions_and_placeholders_are_not_hidden():
